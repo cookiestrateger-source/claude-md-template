@@ -1,6 +1,6 @@
 # CLAUDE.md / AGENTS.md starter template
 
-A free, fill-in-the-blanks instruction file for AI coding agents: Claude Code (`CLAUDE.md`), Codex CLI and other `AGENTS.md` tools, Cursor and GitHub Copilot.
+A free, fill-in-the-blanks instruction file for AI coding agents: Claude Code (`CLAUDE.md`), Codex and other `AGENTS.md` tools, Grok Build (formerly Cursor), GitHub Copilot and Gemini CLI.
 
 日本語の説明は[下](#日本語)にあります。
 
@@ -20,11 +20,16 @@ It is written to stop the things coding agents do most often when they don't kno
 | Tool | File |
 |---|---|
 | Claude Code | `CLAUDE.md` (or `.claude/CLAUDE.md`) |
-| Codex CLI and other AGENTS.md tools | `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` |
-| Cursor | a project rules file under `.cursor/rules/` |
+| Codex | `AGENTS.md` |
+| Grok Build (formerly Cursor) | `AGENTS.md`, or a `.mdc` rule under `.cursor/rules/` |
+| GitHub Copilot | `.github/copilot-instructions.md` (some Copilot surfaces also read `AGENTS.md`) |
+| Gemini CLI | `GEMINI.md` (or `AGENTS.md` after a setting) |
 
 File names and locations change with tool updates, so check your tool's docs.
+
+## One file for every tool
+
+Using more than one tool? Keep the rules in a single `AGENTS.md` and let each tool read it. [`guides/one-file-for-every-tool.md`](guides/one-file-for-every-tool.md) shows the one small file or setting each tool needs, checked against the official docs in December 2026 (after Cursor became Grok Build).
 
 ## Three tips
 
@@ -34,6 +39,7 @@ File names and locations change with tool updates, so check your tool's docs.
 
 ## Also here
 
+- [`examples/AGENTS.example.md`](examples/AGENTS.example.md): the template filled in for a small web app, so you can see how short the file should be.
 - [`prompts/investigate-only.md`](prompts/investigate-only.md): a request prompt that makes the agent find the cause of a problem without changing any code yet.
 
 ## Want the rest?
@@ -44,13 +50,15 @@ The full kit adds 4 project-type templates (web frontend, Python scripts and API
 
 ## 日本語
 
-AIコーディングエージェント向けの、空欄を埋めるだけで使える無料の指示ファイルです。Claude Code（`CLAUDE.md`）、Codex CLI など `AGENTS.md` 対応ツール、Cursor、GitHub Copilot で使えます。
+AIコーディングエージェント向けの、空欄を埋めるだけで使える無料の指示ファイルです。Claude Code（`CLAUDE.md`）、Codex など `AGENTS.md` 対応ツール、Grok Build（旧Cursor）、GitHub Copilot、Gemini CLI で使えます。
 
 使い方は3ステップです。
 
 1. [`templates/CLAUDE.ja.md`](templates/CLAUDE.ja.md) をリポジトリ直下にコピーします。
 2. 【 】を埋め、不要な行を消します。
 3. お使いのツールが読む名前（上の表）で保存します。
+
+複数のツールを使うなら、ルールを `AGENTS.md` 1枚にまとめて各ツールに読ませる方法を [`guides/one-file-for-every-tool.ja.md`](guides/one-file-for-every-tool.ja.md) にまとめています（2026年12月に公式ドキュメントで確認）。
 
 原因だけを調べさせる依頼プロンプトは [`prompts/investigate-only.md`](prompts/investigate-only.md) にあります。
 
