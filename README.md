@@ -48,6 +48,8 @@ The full kit adds 4 project-type templates (web frontend, Python scripts and API
 
 **[CLAUDE.md & AGENTS.md Template Kit on Gumroad ($12)](https://bachiko4.gumroad.com/l/eodnuv)**
 
+I also make and sell the **[AI Coding Guardrails & Automation Pack ($19)](https://bachiko4.gumroad.com/l/ai-coding-guardrails)**: tested hooks, slash-command skills and subagents for Claude Code.
+
 ## 日本語
 
 AIコーディングエージェント向けの、空欄を埋めるだけで使える無料の指示ファイルです。Claude Code（`CLAUDE.md`）、Codex など `AGENTS.md` 対応ツール、Grok Build（旧Cursor）、GitHub Copilot、Gemini CLI で使えます。
@@ -63,6 +65,8 @@ AIコーディングエージェント向けの、空欄を埋めるだけで使
 原因だけを調べさせる依頼プロンプトは [`prompts/investigate-only.md`](prompts/investigate-only.md) にあります。
 
 種類別テンプレート4種、依頼プロンプト8種、確認リスト、使用量を抑えるコツをまとめた完全版（英語版と日本語版を同梱）は、**[Gumroad（12ドル）](https://bachiko4.gumroad.com/l/eodnuv)** で販売しています。
+
+Claude Code 用のフック、スキル、サブエージェントをまとめた **[AI Coding Guardrails & Automation Pack（19ドル）](https://bachiko4.gumroad.com/l/ai-coding-guardrails)** も、私が作って販売しています。
 
 ## License
 
