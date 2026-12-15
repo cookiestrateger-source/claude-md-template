@@ -41,6 +41,7 @@ Using more than one tool? Keep the rules in a single `AGENTS.md` and let each to
 
 - [`examples/AGENTS.example.md`](examples/AGENTS.example.md): the template filled in for a small web app, so you can see how short the file should be.
 - [`prompts/investigate-only.md`](prompts/investigate-only.md): a request prompt that makes the agent find the cause of a problem without changing any code yet.
+- [stay-inside-the-request](https://github.com/cookiestrateger-source/stay-inside-the-request): one more rule for the same file, with a measurement. On one small task, 5 runs each, the runs that changed files outside the request went from 5 of 5 to 0 of 5. The test setup is in that repo, so you can re-run it.
 
 ## Want the rest?
 
@@ -63,6 +64,8 @@ AIコーディングエージェント向けの、空欄を埋めるだけで使
 複数のツールを使うなら、ルールを `AGENTS.md` 1枚にまとめて各ツールに読ませる方法を [`guides/one-file-for-every-tool.ja.md`](guides/one-file-for-every-tool.ja.md) にまとめています（2026年12月に公式ドキュメントで確認）。
 
 原因だけを調べさせる依頼プロンプトは [`prompts/investigate-only.md`](prompts/investigate-only.md) にあります。
+
+ルールを1つ足すと、AIが頼んでいないファイルを変える回がどう変わるかを測ったサンプルは [stay-inside-the-request](https://github.com/cookiestrateger-source/stay-inside-the-request) にあります。1つの小さな課題で各5回、5回中5回が5回中0回になりました。測定一式も入っています。
 
 種類別テンプレート4種、依頼プロンプト8種、確認リスト、使用量を抑えるコツをまとめた完全版（英語版と日本語版を同梱）は、**[Gumroad（12ドル）](https://bachiko4.gumroad.com/l/eodnuv)** で販売しています。
 
