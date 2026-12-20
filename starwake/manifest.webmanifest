@@ -1,10 +1,7 @@
 {
   "name": "猫に大砲！",
   "short_name": "猫に大砲！",
-  "id": "./index.html",
   "lang": "ja",
-  "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "theme_color": "#041831",
   "background_color": "#04152c",
