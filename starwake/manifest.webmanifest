@@ -3,8 +3,8 @@
   "short_name": "猫に大砲！",
   "lang": "ja",
   "display": "standalone",
-  "theme_color": "#041831",
-  "background_color": "#04152c",
+  "theme_color": "#fff2d5",
+  "background_color": "#0b333e",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -19,5 +19,5 @@
       "purpose": "any"
     }
   ],
-  "description": "海をなぞって斬り、敵を囲んで爆破する、黒猫ミオの海上アクション。"
+  "description": "なぞって子猫を救出し、敵を囲んで仲間と一斉射撃。黒猫ミオの海上アクション。"
 }
