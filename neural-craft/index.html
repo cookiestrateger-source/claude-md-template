@@ -172,7 +172,13 @@ function migrate(data){
  if(data.whiteRules!=null&&(!Array.isArray(data.whiteRules)||data.whiteRules.length!==4||!data.whiteRules.every(r=>r===null||(Number.isSafeInteger(r.total)&&Number.isSafeInteger(r.white)&&r.white>=0&&r.total>=r.white&&typeof r.numeric==='boolean'))))throw Error()
  if(data.devices!=null&&(!data.devices||typeof data.devices!=='object'||Array.isArray(data.devices)||!Object.entries(data.devices).every(([k,d])=>/^[0-3]$/.test(k)&&d&&typeof d.auto==='boolean'&&Array.isArray(d.rows)&&d.rows.length===2&&d.rows.every(r=>Array.isArray(r)&&r.length===2&&[0,1].includes(r[0])&&[-1,0,1].includes(r[1])))))throw Error()
  if(data.decoder!=null&&(!Array.isArray(data.decoder)||data.decoder.length!==2||!data.decoder.every(v=>[-1,0,1].includes(v))))throw Error()
- return {...fresh(),...data}
+ const next={...fresh(),...data}
+ if(next.order&&!next.order.pending){
+  next.fuel+=3
+  next.order={...next.order,pending:true}
+ }
+ if(next.order&&next.fuel<3)throw Error()
+ return next
 }
 function slot(name,state=fresh()){return {name,state,updated:Date.now()}}
 let db,raw=null,s=fresh(),saved=true,blocked=false
@@ -270,17 +276,17 @@ function run(l){let n=0;for(let j=l.length-1;j>=0&&n<6;j--){if(l[j].v===null||n&
 const track=$('track'),nodes=new WeakMap()
 let touching=false,drag=null,blockClick=false,wasAtEnd=false
 function hold(){follow=false;$('back').hidden=false}
-// Learning-v3 01-001.02 — one prepaid prediction per observation interval.
+// Learning-v3 01-001.02 — one pending prediction per observation interval.
 function predict(color){
  if(s.sel<0||menu.open)return
  if(s.order){
-  if(s.order.star!==s.sel||s.order.color===color)return
-  s.order.color=color
+  if(s.order.star!==s.sel)return
+  if(s.order.color===color)s.order=null
+  else s.order.color=color
  }else if(device().auto)return
  else{
   if(s.fuel<3)return
-  s.fuel-=3
-  s.order={made:s.t,star:s.sel,t:s.t+1,color,history:s.logs[s.sel].slice(-3).map(({t,v})=>({t,v}))}
+  s.order={pending:true,made:s.t,star:s.sel,t:s.t+1,color,history:s.logs[s.sel].slice(-3).map(({t,v})=>({t,v}))}
  }
  s.receipt=''
  tone(480);save();render()
@@ -308,7 +314,7 @@ function forecast(){
  const o=s.order,other=o&&o.star!==s.sel
  $('fuel').textContent=s.fuel
  $('forecast').hidden=s.sel<0
- $('cost').textContent=o?'予測済 −3':s.fuel<3?'補給まで '+(5-s.supply)+'拍':'予測 −3　的中 ＋6'
+ $('cost').textContent=o?'拍送りで −3':s.fuel<3?'補給まで '+(5-s.supply)+'拍':'予測 −3　的中 ＋6'
  $('receipt').textContent=o?(other?'未観測なら返還':'変更可'):s.receipt
  for(const [v,id] of ['black','white'].entries()){
   $(id).disabled=o?other:s.fuel<3||(s.sel>=0&&device().auto)
@@ -501,9 +507,9 @@ function stepOnce(){
  if(menu.open||lab.open||s.sel<0)return
  const d=device(),guess=outputFor(d,current())
  if(!s.order&&d.auto&&guess!=null&&s.fuel>=3){
-  s.fuel-=3
-  s.order={made:s.t,t:s.t+1,star:s.sel,color:guess,auto:true}
+  s.order={pending:true,made:s.t,t:s.t+1,star:s.sel,color:guess,auto:true}
  }
+ if(s.order){s.fuel-=3;delete s.order.pending}
  audio();pulse=performance.now();s.t++
  s.failedStar=s.t>=10?[0,1,2,3].find(j=>(s.t-10-4*j)%19===0)??-1:-1
  s.whiteRules?.forEach((r,i)=>{if(r&&i!==s.failedStar){r.total++;r.white+=val(i,s.t)}})
@@ -597,7 +603,7 @@ function outputFor(d,v){return validRows(d)?activeRows(d).find(r=>r[0]===v)?.[1]
 function current(){return s.logs[s.sel].at(-1)?.v}
 function preview(){
  const d=device(),v=outputFor(d,current())
- if(s.order)return 'T'+(s.order.made??s.order.t-1)+' → T'+s.order.t+'　星'+names[s.order.star]+' '+colors[s.order.color]+(s.order.star===s.sel?' 変更可':' 予測中')
+ if(s.order)return 'T'+(s.order.made??s.order.t-1)+' → T'+s.order.t+'　星'+names[s.order.star]+' '+colors[s.order.color]+(s.order.star===s.sel?' 再タップで解除':' 予測中')
  if(!d.auto)return ''
  return '自動　'+(v==null?'入力待ち':s.fuel<3?'燃料待ち':'T'+s.t+' → T'+(s.t+1)+' '+colors[v]+' 予定')
 }
