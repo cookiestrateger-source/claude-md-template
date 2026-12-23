@@ -105,20 +105,18 @@ header,footer{height:36px;font-size:11px}header button,#sound,#back{padding:2px 
 @media(max-height:440px){#fork{padding:0}#fork span{display:none}#fork button{padding:4px}}
 #advance{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 #advance.fast{background:white;box-shadow:0 0 12px #71ffda88}
-#encode{font-size:12px;padding:5px 9px;border:1px solid #467e78;color:var(--m);background:#112d32;border-radius:7px;white-space:nowrap}
-#encode[aria-pressed=true]{color:#071d24;background:var(--m)}
-#track .coded i:before{content:"1";display:grid;place-items:center;position:absolute;inset:-4px;background:#173d41;border:1px solid var(--m);border-radius:5px;font:bold 16px monospace;color:var(--m)}
-#track .preview i{outline:2px solid var(--m);outline-offset:3px}
+#track button[data-j] .orb{display:grid;place-items:center;width:23px;height:23px;font:700 15px/1 monospace;color:#d5edff}
+#track button[data-j] .lit{color:#071423}
 .star[data-total]:after{border-left-color:#71ffda70}
 .star[data-total] strong:after{content:attr(data-total);display:block;color:#91dcca;font-size:11px;letter-spacing:0;margin-top:3px}
-@media(max-width:600px){#encode{font-size:11px;padding:5px}section .line{flex-wrap:wrap;gap:5px}#count{display:none}}
+@media(max-width:600px){section .line{flex-wrap:wrap;gap:5px}#count{display:none}}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#71ffda" stroke-width="2"><path d="M3 31 18 4l6 11M10 32l9-16 9 16H16M24 19l8 13h5L26 12"/></svg><b>NEURAL <em>CRAFT</em></b><span class=space></span><span>⛽︎ 燃料 <b id=fuel>20</b></span><button id=sound title="観測音" aria-label="観測音を切り替える"></button><button id=manage>セーブ</button></header>
 <main><canvas id=sky></canvas><canvas id=link></canvas><div id=sector><small>SECTOR　01</small><br>近傍宙域</div>
 <svg id=ship viewBox="0 0 100 120"><defs><linearGradient id=jet x2="0" y2="1"><stop stop-color="#cfffff"/><stop offset="1" stop-color="#15ffca" stop-opacity="0"/></linearGradient></defs>
 <path fill="url(#jet)" d="M39 72H61L50 120Z"/><g stroke="#93cddd" stroke-linejoin="round"><path fill="#233d56" d="M37 42 6 86l33-12M63 42l31 44-33-12"/><path fill="#b4d6e4" d="M50 4 32 71l18 9 18-9Z"/><path fill="#496681" d="M50 4v76l18-9Z"/><path fill="#09223b" stroke="#65ffe6" d="M50 26 42 53l8 4 8-4Z"/><path stroke="#83ffe2" stroke-width="3" d="M17 73V58m66 15V58M41 78h18"/></g><path d="M19 24Q50 54 81 24" fill="none" stroke="#76ffde" stroke-width="2" id=dish opacity="0"/></svg>
 <div id=hint hidden></div></main>
-<section><div class=line><h2 id=title>観測履歴</h2><button id=encode hidden></button><small id=count></small><div class=space></div><div id=compare></div><button id=back hidden>最新へ</button></div>
+<section><div class=line><h2 id=title>観測履歴</h2><small id=count></small><div class=space></div><div id=compare></div><button id=back hidden>最新へ</button></div>
 <div style="font-size:12px;color:#b7ced8;margin-top:4px">始点と終点をタップして比較　<em>連続2〜8拍</em></div><div id=rail><div id=track></div><span id=future hidden aria-label="未確定"></span></div>
 <div id=pattern hidden><span id=seq></span><span id=result></span><button id=clearPattern aria-label="並びの追跡をやめる">×</button></div><div id=fork hidden></div><div id=forecast hidden><span id=cost></span><button id=white>● 白</button><button id=black>○ 黒</button><span id=receipt hidden aria-live=polite></span></div></section>
 <footer><span id=status></span><span class=space></span><time id=clock></time><button id=advance>1拍進める ▸</button></footer>
@@ -314,27 +312,13 @@ function showBranches(log,pattern){
  }
 }
 // 01-002: store one counter per star. Never fill gaps in the original observations.
-const encode=$('encode')
-function previewWhite(on){
- for(const el of track.querySelectorAll('button[data-j]'))el.classList.toggle('preview',on&&s.logs[s.sel][el.dataset.j]?.v===1)
-}
-encode.onpointerdown=()=>previewWhite(true)
-for(const event of ['pointerup','pointercancel','pointerleave'])encode.addEventListener(event,()=>previewWhite(false))
-encode.onclick=()=>{
- const i=s.sel,l=s.logs[i]
- if(!l?.some(p=>p.v===1))return
- s.whiteRules??=[null,null,null,null]
- const rule=s.whiteRules[i]
- if(rule)rule.numeric=!rule.numeric
- else s.whiteRules[i]={white:l.reduce((n,p)=>n+p.v,0),total:l.length,numeric:true}
- audio();tone(880);save();render()
-}
 function render(){
- const rule=s.whiteRules?.[s.sel]
- encode.hidden=s.sel<0||!s.logs[s.sel].some(p=>p.v===1)
- encode.textContent=rule?(rule.numeric?'原色に戻す':'1で表示'):'白 → 1 を登録'
- encode.setAttribute('aria-pressed',String(!!rule?.numeric))
- encode.title=rule?'表示を切り替えても集計は継続':'この星の白を自動集計'
+ s.whiteRules??=[null,null,null,null]
+ s.logs.forEach((log,j)=>{
+  if(s.whiteRules[j])return
+  const current=log.at(-1)?.t===s.t
+  s.whiteRules[j]={white:log.reduce((n,p)=>n+p.v,0)+(current?0:val(j,s.t)),total:log.length+(current?0:1),numeric:true}
+ })
 
  $('advance').disabled=s.sel<0
  showBranches(s.logs[s.sel],s.patterns?.[s.sel])
@@ -342,9 +326,10 @@ function render(){
  let i=s.sel,l=s.logs[i],tr=$('track')
  buttons.forEach((b,j)=>{let v=val(j,s.t);b.classList.toggle('active',i===j);b.firstChild.className='orb '+(v?'lit':'');b.lastChild.textContent='星 '+names[j]+(s.seen.includes(j)?' ✓':'');b.setAttribute('aria-label','星'+names[j]+(v?' 白':' 黒'));b.setAttribute('aria-pressed',i===j)})
  buttons.forEach((button,j)=>{
-  const r=s.whiteRules?.[j]
-  if(r){button.dataset.total='';button.lastChild.dataset.total='白 '+r.white+' / '+r.total+'拍'}
-  else{delete button.dataset.total;delete button.lastChild.dataset.total}
+  const r=s.whiteRules[j]
+  button.dataset.total=''
+  button.lastChild.dataset.total='白 '+r.white+' / '+r.total+'拍'
+  button.setAttribute('aria-label',button.getAttribute('aria-label')+' '+button.lastChild.dataset.total)
  })
  $('clock').textContent='T + '+String(s.t).padStart(4,'0')
  $('status').textContent=(saved?'':'保存不可　')+'比較済み '+s.seen.length+' / 4'
@@ -406,12 +391,13 @@ function render(){
     tr.append(gap)
    }
    el=document.createElement('button');el.innerHTML=orb(p.v)+'<small></small>'
-   el.setAttribute('aria-label','時刻'+p.t+(p.v?' 白':' 黒'))
+   el.firstChild.textContent=p.v
+   el.setAttribute('aria-label','時刻'+p.t+(p.v?' 白 1':' 黒 0'))
    if(p.pred!==undefined){el.dataset.outcome=p.pred===p.v?'✓':'×';el.title='予測 '+(p.pred?'白':'黒')+' ／ 実測 '+(p.v?'白':'黒')}
    tr.append(el);nodes.set(p,el)
   }
   if(el.dataset.j!==String(j))el.dataset.j=j
-  const cls=(rule?.numeric&&p.v?'coded ':'')+(hits.has(j)?'match ':'')+(p===picked?'picked ':'')+(p.t===s.t?'live':'')
+  const cls=(hits.has(j)?'match ':'')+(p===picked?'picked ':'')+(p.t===s.t?'live':'')
   if(el.className!==cls)el.className=cls
   const label=(p.t===s.t?'今 ':'')+p.t
   if(el.lastChild.textContent!==label)el.lastChild.textContent=label
