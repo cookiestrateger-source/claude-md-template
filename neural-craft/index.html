@@ -112,18 +112,48 @@ header,footer{height:36px;font-size:11px}header button,#sound,#back{padding:2px 
 @media(max-width:600px){section .line{flex-wrap:wrap;gap:5px}#count{display:none}}
 .lost{color:#ffc586;font: bold 16px monospace}
 .star .orb.lost{background:none;border:2px dashed #ffc586;box-shadow:none;display:grid;place-items:center}
-#track .lost{font:11px system-ui;border:1px dashed #ffc586;border-radius:6px;padding:4px 3px;margin-bottom:8px}
+#track .lost{white-space:nowrap;font:10px system-ui;border:1px dashed #ffc586;border-radius:6px;padding:4px 3px;margin-bottom:8px}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#71ffda" stroke-width="2"><path d="M3 31 18 4l6 11M10 32l9-16 9 16H16M24 19l8 13h5L26 12"/></svg><b>NEURAL <em>CRAFT</em></b><span class=space></span><span>⛽︎ 燃料 <b id=fuel>20</b></span><button id=sound title="観測音" aria-label="観測音を切り替える"></button><button id=manage>セーブ</button></header>
 <main><canvas id=sky></canvas><canvas id=link></canvas><div id=sector><small>SECTOR　01</small><br>近傍宙域</div>
 <svg id=ship viewBox="0 0 100 120"><defs><linearGradient id=jet x2="0" y2="1"><stop stop-color="#cfffff"/><stop offset="1" stop-color="#15ffca" stop-opacity="0"/></linearGradient></defs>
 <path fill="url(#jet)" d="M39 72H61L50 120Z"/><g stroke="#93cddd" stroke-linejoin="round"><path fill="#233d56" d="M37 42 6 86l33-12M63 42l31 44-33-12"/><path fill="#b4d6e4" d="M50 4 32 71l18 9 18-9Z"/><path fill="#496681" d="M50 4v76l18-9Z"/><path fill="#09223b" stroke="#65ffe6" d="M50 26 42 53l8 4 8-4Z"/><path stroke="#83ffe2" stroke-width="3" d="M17 73V58m66 15V58M41 78h18"/></g><path d="M19 24Q50 54 81 24" fill="none" stroke="#76ffde" stroke-width="2" id=dish opacity="0"/></svg>
-<div id=hint hidden></div></main>
+<div id=tools hidden><button id=analyze>解析</button><button id=machine>予測装置</button></div><div id=hint hidden></div></main>
 <section><div class=line><h2 id=title>観測履歴</h2><small id=count></small><div class=space></div><div id=compare></div><button id=back hidden>最新へ</button></div>
 <div style="font-size:12px;color:#b7ced8;margin-top:4px">始点と終点をタップして比較　<em>連続2〜8拍</em></div><div id=rail><div id=track></div><span id=future hidden aria-label="未確定"></span></div>
-<div id=pattern hidden><span id=seq></span><span id=result></span><button id=clearPattern aria-label="並びの追跡をやめる">×</button></div><div id=fork hidden></div><div id=forecast hidden><span id=cost></span><button id=white>● 白</button><button id=black>○ 黒</button><span id=receipt hidden aria-live=polite></span></div></section>
+<div id=pattern hidden><span id=seq></span><span id=result></span><button id=clearPattern aria-label="並びの追跡をやめる">×</button></div><div id=fork hidden></div><div id=plan hidden style="color:var(--m);font-size:12px"></div><div id=forecast hidden><span id=cost></span><button id=white>● 白</button><button id=black>○ 黒</button><button id=stopAuto hidden>自動停止</button><span id=autoResult hidden></span><span id=receipt hidden aria-live=polite></span></div></section>
 <footer><span id=status></span><span class=space></span><time id=clock></time><button id=advance>1拍進める ▸</button></footer>
 
+<style>
+#tools{position:absolute;right:3%;top:3%;display:flex;gap:6px;z-index:2}
+#tools button,#lab button,#lab select{font:inherit;border-radius:9px;background:#102432;color:#daeff6;border:1px solid #345263;padding:9px;min-height:36px}
+#tools button{font-size:12px;background:#091925ee}
+#lab{background:#081520;color:#d7e9f3;width:min(96vw,490px);border:1px solid #355664;border-radius:18px;padding:0;max-height:91dvh;overscroll-behavior:contain;font-size:13px;line-height:1.6;--m:#71ffda}
+#lab::backdrop{background:#000914bb;backdrop-filter:blur(4px)}
+#lab nav{position:sticky;top:0;background:#081520;display:flex;gap:5px;padding:12px;z-index:1;border-bottom:1px solid #223845}
+#lab nav button{flex:1;padding:6px}
+#lab #exitLab{flex:0 0 36px}
+#labBody{padding:14px}
+#lab .row{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#lab h3{font-size:14px;margin:0 0 9px;color:white}
+#lab article{margin-top:12px;padding:12px;background:#0e202e;border-radius:12px;border:1px solid #213d4b}
+#lab p{margin:8px 0;color:#a9c4d2}
+#lab b,#lab output{color:var(--m);font-variant-numeric:tabular-nums}
+#lab b{font:600 14px system-ui;letter-spacing:0}#autoResult{color:var(--m)}#lab .warn{color:#ffbd85}
+#lab button[aria-pressed=true],#tools .on{color:var(--m);border-color:#59c6b2;background:#133534}
+#lab button.primary{color:#062320;background:var(--m);font-weight:bold;width:100%;margin-top:10px}
+#lab button:disabled{opacity:.4}
+#lab input{accent-color:var(--m);width:100%;margin:6px 0}
+#matrix{overflow-x:auto;margin-top:10px;scrollbar-width:thin}
+#matrix table{border-collapse:collapse;white-space:nowrap;text-align:center;font:13px/2.3 monospace}
+#matrix th{position:sticky;left:0;background:#132b3a;padding:0 6px;color:#c0d4de;font-weight:normal}
+#matrix td{min-width:44px;border:1px solid #213949}
+#matrix .bad{background:#352b23;color:#ffc38c}
+#lab .bar{height:5px;background:#233d4c;margin:5px 0 12px;border-radius:4px;overflow:hidden}
+#lab .bar div{height:100%;background:var(--m)}
+@media(max-height:480px){#tools{top:auto;bottom:2%;right:1%}#tools button{min-height:28px;padding:4px}}
+</style>
+<dialog id=lab aria-label="星の観測機器"><nav><button data-tab="0">復号</button><button data-tab="1">計測</button><button data-tab="2">予測装置</button><button id=exitLab aria-label="閉じる">×</button></nav><div id=labBody></div></dialog>
 <dialog id=saves><div class=line><h2>セーブデータ</h2><span class=space></span><button onclick="this.closest('dialog').close()">閉じる</button></div>
 <small>このブラウザに自動保存</small><div id=notice role=alert></div>
 <form id=newSave><input id=slotName placeholder="新しい記録の名前" maxlength=32><button>＋ 新規作成</button></form>
@@ -140,6 +170,8 @@ function migrate(data){
  if(data.fuel!==undefined&&(!Number.isSafeInteger(data.fuel)||data.fuel<0))throw Error()
  if(data.order&&(![0,1,2,3].includes(data.order.star)||data.order.t!==data.t+1||![0,1].includes(data.order.color)))throw Error()
  if(data.whiteRules!=null&&(!Array.isArray(data.whiteRules)||data.whiteRules.length!==4||!data.whiteRules.every(r=>r===null||(Number.isSafeInteger(r.total)&&Number.isSafeInteger(r.white)&&r.white>=0&&r.total>=r.white&&typeof r.numeric==='boolean'))))throw Error()
+ if(data.devices!=null&&(!data.devices||typeof data.devices!=='object'||Array.isArray(data.devices)||!Object.entries(data.devices).every(([k,d])=>/^[0-3]$/.test(k)&&d&&typeof d.auto==='boolean'&&Array.isArray(d.rows)&&d.rows.length===2&&d.rows.every(r=>Array.isArray(r)&&r.length===2&&[0,1].includes(r[0])&&[-1,0,1].includes(r[1])))))throw Error()
+ if(data.decoder!=null&&(!Array.isArray(data.decoder)||data.decoder.length!==2||!data.decoder.every(v=>[-1,0,1].includes(v))))throw Error()
  return {...fresh(),...data}
 }
 function slot(name,state=fresh()){return {name,state,updated:Date.now()}}
@@ -241,13 +273,11 @@ function hold(){follow=false;$('back').hidden=false}
 // Learning-v3 01-001.02 — one prepaid prediction per observation interval.
 function predict(color){
  if(s.sel<0||menu.open)return
- if(s.order){
-  if(s.order.star!==s.sel||s.order.color===color)return
-  s.order.color=color
- }else{
+ if(s.order||device().auto)return
+ {
   if(s.fuel<3)return
   s.fuel-=3
-  s.order={star:s.sel,t:s.t+1,color,history:s.logs[s.sel].slice(-3).map(({t,v})=>({t,v}))}
+  s.order={made:s.t,star:s.sel,t:s.t+1,color,history:s.logs[s.sel].slice(-3).map(({t,v})=>({t,v}))}
  }
  s.receipt=''
  tone(480);save();render()
@@ -275,10 +305,10 @@ function forecast(){
  const o=s.order,other=o&&o.star!==s.sel
  $('fuel').textContent=s.fuel
  $('forecast').hidden=s.sel<0
- $('cost').textContent=o?'星'+names[o.star]+' '+(o.color?'白':'黒')+' 予測中':s.fuel<3?'補給まで '+(5-s.supply)+'拍':'予測 −3　的中 ＋6'
- $('receipt').textContent=o?(other?'未観測なら返還':'確定まで変更可'):s.receipt
+ $('cost').textContent=o?'予測済 −3':s.fuel<3?'補給まで '+(5-s.supply)+'拍':'予測 −3　的中 ＋6'
+ $('receipt').textContent=o?(other?'未観測なら返還':'確定済み'):s.receipt
  for(const [v,id] of ['black','white'].entries()){
-  $(id).disabled=!!other||(!o&&s.fuel<3)
+  $(id).disabled=!!o||s.fuel<3||(s.sel>=0&&device().auto)
   $(id).setAttribute('aria-pressed',String(!!o&&!other&&o.color===v))
  }
  $('future').classList.toggle('pending',!!o&&!other)
@@ -317,6 +347,7 @@ function showBranches(log,pattern){
 }
 // 01-002: store one counter per star. Never fill gaps in the original observations.
 function render(){
+ instruments()
  s.whiteRules??=[null,null,null,null]
  s.logs.forEach((log,j)=>{
   if(s.whiteRules[j])return
@@ -362,6 +393,7 @@ function render(){
  if(picked)$('hint').textContent='もう一つの印を選んで、並びを調べる'
  if(picked?.pred!==undefined)$('hint').textContent='T'+picked.t+'　予測 '+(picked.pred?'白':'黒')+' → 実測 '+(picked.v?'白':'黒')+'　'+(picked.pred===picked.v?'純増3':'純減3')
  if(selectionError)$('hint').textContent=selectionError
+ if(selectionError)$('compare').textContent=selectionError
  $('compare').innerHTML=picked?'T'+picked.t+orb(picked.v)+'→ 今'+orb(val(i,s.t)):''
  if(gapView)$('compare').textContent=gapView+' 未観測'
 
@@ -463,7 +495,12 @@ window.addEventListener('blur',()=>{drag=null;touching=false})
 track.addEventListener('click',e=>{if(blockClick)e.stopImmediatePropagation()},true)
 $('back').onclick=()=>{selectionError="";gapView=picked=null;follow=true;render()}
 function stepOnce(){
- if(menu.open||s.sel<0)return
+ if(menu.open||lab.open||s.sel<0)return
+ const d=device(),guess=outputFor(d,current())
+ if(!s.order&&d.auto&&guess!=null&&s.fuel>=3){
+  s.fuel-=3
+  s.order={made:s.t,t:s.t+1,star:s.sel,color:guess,auto:true}
+ }
  audio();pulse=performance.now();s.t++
  s.failedStar=s.t>=10?[0,1,2,3].find(j=>(s.t-10-4*j)%19===0)??-1:-1
  s.whiteRules?.forEach((r,i)=>{if(r&&i!==s.failedStar){r.total++;r.white+=val(i,s.t)}})
@@ -499,7 +536,7 @@ document.addEventListener('visibilitychange',endPress)
 $('manage').addEventListener('click',endPress)
 window.addEventListener('keyup',e=>{if(e.code==='Space'&&pressId==='space')endPress()})
 onkeydown=e=>{
- if(menu.open)return
+ if(menu.open||lab.open)return
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)startPress('space');return}
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
  const i=names.indexOf(e.key.toUpperCase());if(i>=0)choose(i)
@@ -545,5 +582,122 @@ document.addEventListener('touchend',e=>{
  if(button)button.click()
  else if(e.target.matches('input'))e.target.focus()
 },{passive:false})
+const lab=$('lab'),panel=$('labBody'),colors=['黒','白']
+let page=0,span=12,offset=0,stride=1,target=1,split=5,precision=10
+function device(){
+ s.devices??={}
+ return s.devices[s.sel]??={rows:[[1,-1],[0,-1]],auto:false}
+}
+function activeRows(d){return d.rows.filter(r=>r[1]!==-1)}
+function validRows(d){const a=activeRows(d);return a.length>0&&new Set(a.map(r=>r[0])).size===a.length}
+function outputFor(d,v){return validRows(d)?activeRows(d).find(r=>r[0]===v)?.[1]:undefined}
+function current(){return s.logs[s.sel].at(-1)?.v}
+function preview(){
+ const d=device(),v=outputFor(d,current())
+ if(s.order)return 'T'+(s.order.made??s.order.t-1)+' → T'+s.order.t+'　星'+names[s.order.star]+' '+colors[s.order.color]+' 固定'
+ if(!d.auto)return ''
+ return '自動　'+(v==null?'入力待ち':s.fuel<3?'燃料待ち':'T'+s.t+' → T'+(s.t+1)+' '+colors[v]+' 予定')
+}
+function instruments(){
+ $('tools').hidden=s.sel<0
+ $('plan').hidden=true
+ if(s.sel<0)return
+ const d=device()
+ $('white').hidden=$('black').hidden=d.auto
+ $('stopAuto').hidden=$('autoResult').hidden=!d.auto
+ const last=s.lastPrediction
+ $('autoResult').textContent=last?.star===s.sel&&last.t===s.t&&last.auto?(last.actual==null?'返還 3':last.payout?'的中 ＋6':'外れ ＋0'):''
+ $('machine').classList.toggle('on',d.auto)
+ $('machine').textContent=d.auto?'自動中 ▸':'予測装置'
+ $('plan').textContent=preview()
+ $('plan').hidden=!$('plan').textContent
+}
+function openLab(n){
+ endPress();page=n
+ if(!lab.open){offset=0;lab.showModal()}
+ lab.scrollTop=0;drawLab()
+}
+$('analyze').onclick=()=>openLab(0)
+$('stopAuto').onclick=()=>{device().auto=false;save();render()}
+$('machine').onclick=()=>openLab(2)
+$('exitLab').onclick=()=>lab.close()
+lab.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openLab(+b.dataset.tab))
+function opts(arr,n){return arr.map(([v,label])=>'<option value="'+v+'" '+(v===n?'selected':'')+'>'+label+'</option>').join('')}
+function select(id,arr,n,label){return '<select aria-label="'+label+'" id="'+id+'">'+opts(arr,n)+'</select>'}
+function drawLab(){
+ lab.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===page))
+ const log=s.logs[s.sel],map=new Map(log.map(p=>[p.t,p.v]))
+ panel.innerHTML='<div class="row"><h3>星 '+names[s.sel]+'　·　T'+s.t+'</h3><b>燃料 '+s.fuel+'</b></div>'
+ if(page===2)return buildDevice(log)
+ const first=log[0]?.t??s.t,max=Math.max(0,s.t-first+1-span)
+ offset=Math.min(max,offset)
+ const end=s.t-offset,start=Math.max(first,end-span+1)
+ panel.innerHTML+='<div class="row">T'+start+' 〜 T'+end+select('span', [6,12,24,48,96].map(n=>[n,n+'拍幅']),span,'集計幅')+'<button id=older '+(offset>=max?'disabled':'')+'>‹ 前</button><button id=newer '+(!offset?'disabled':'')+'>次 ›</button></div>'
+ if(page===0){
+  const times=[]
+  for(let t=start;t<=end;t+=stride)times.push(t)
+  const row=(title,fn)=>'<tr><th>'+title+'</th>'+times.map(t=>'<td class="'+(map.get(t)===null?'bad':'')+'">'+fn(map.get(t),t)+'</td>').join('')+'</tr>'
+  panel.innerHTML+='<article><div class="row">観測枠 '+select('stride',[1,2,3,4].map(n=>[n,n+'拍ごと']),stride,'観測間隔')+'<b>経過 '+(end-start)+'拍</b></div><div id=matrix><table>'+row('時刻',(_,t)=>t)+row('受信',v=>v===undefined?'未観測':v===null?'失敗':'有')+row('符号',v=>v??'')+row('復元',()=> '')+'</table></div><p>受信できなかった枠は空欄のまま残ります。</p></article><article><h3>符号から星の色を復元</h3><div class="row">1 → '+select('one',[[-1,'選択'],[1,'白'],[0,'黒']],s.decoder?.[1]??-1,'1の色')+'　0 → '+select('zero',[[-1,'選択'],[1,'白'],[0,'黒']],s.decoder?.[0]??-1,'0の色')+'</div><p id=decoded></p></article>'
+  function decode(){
+   const a=[+$('zero').value,+$('one').value]
+   if(!s.decoder||a.some((v,i)=>v!==s.decoder[i])){s.decoder=a;save()}
+   const cells=$('matrix').querySelectorAll('tr:last-child td')
+   times.forEach((t,j)=>{const v=map.get(t);cells[j].textContent=v==null?'':['○ 黒','● 白'][a[v]]??'·'})
+   $('decoded').textContent=a.includes(-1)?'対応する色を選ぶと履歴に復元します。':a[0]===a[1]?'同じ色では2状態を区別できません。':a[0]===0?'元の観測と一致':'白と黒が逆です。'
+  }
+  $('matrix').scrollLeft=99999
+  $('one').onchange=$('zero').onchange=decode
+  if(s.decoder)decode()
+  $('stride').onchange=e=>{stride=+e.target.value;drawLab()}
+ }else measure(log,start,end)
+ $('span').onchange=e=>{span=+e.target.value;drawLab()}
+ $('older').onclick=()=>{offset+=span;drawLab()}
+ $('newer').onclick=()=>{offset=Math.max(0,offset-span);drawLab()}
+}
+function measure(log,start,end){
+ const data=log.filter(p=>p.t>=start&&p.t<=end&&p.v!==null)
+ const n=end-start+1
+ split=Math.max(1,Math.min(split,n-1))
+ panel.innerHTML+='<article><div class="row"><h3>出現回数</h3>'+select('target',[[0,'黒 · 0'],[1,'白 · 1']],target,'数える状態')+'</div><div id=stats></div></article><article><h3>期間別の頻度</h3><div id=periods></div>'+(n>1?'<input id=cut type=range min=1 max="'+(n-1)+'" value="'+split+'" aria-label="期間の境界">':'')+'<p>1拍あたりの回数 ＝ 出現回数 ÷ 受信できた拍数</p></article><article><div class="row">最小目盛り '+select('precision',[[1,'1'],[10,'0.1'],[100,'0.01']],precision,'最小目盛り')+'</div><p>異なる2つの頻度が同じ目盛りに丸まるか試せます。</p>'+[1,2].map(i=>'<div id=meter'+i+'></div><input aria-label="測定値'+i+'" id=sample'+i+' type=range min=0 max=1000 value="'+(410+10*i)+'">').join('')+'<output id=rounded></output></article>'
+ function show(){
+  const round=x=>(Math.round(x*precision)/precision).toFixed(Math.log10(precision))
+  const count=a=>a.filter(p=>p.v===target).length
+  $('stats').innerHTML='有効 '+data.length+'拍　欠測 '+(n-data.length)+'拍<br>'+colors[target]+' <b>'+count(data)+'回</b>　'+colors[target]+'の値の合計 <b>'+target*count(data)+'</b><br>全符号の合計 '+data.reduce((a,p)=>a+p.v,0)
+  function period(lo,hi){
+   const a=data.filter(p=>p.t>=lo&&p.t<=hi),r=count(a)/a.length
+   return 'T'+lo+'–'+hi+'　'+count(a)+'回 / '+a.length+'拍　<b>'+(a.length?round(r)+' 回/拍':'計測不可')+'</b><div class=bar><div style="width:'+((r||0)*100)+'%"></div></div>'
+  }
+  $('periods').innerHTML=n<2?'あと1拍進めると比較できます。':period(start,start+split-1)+period(start+split,end)
+  const values=[1,2].map(i=>{const v=+$('sample'+i).value/1000;$('meter'+i).innerHTML=v.toFixed(3)+' → <b>'+round(v)+'</b>';return v})
+  $('rounded').textContent=values[0]===values[1]?'入力値が同じです':round(values[0])===round(values[1])?'異なる値が同じ目盛りに重なりました':'別の目盛りに分かれます'
+ }
+ if($('cut'))$('cut').oninput=e=>{split=+e.target.value;show()}
+ $('target').onchange=e=>{target=+e.target.value;show()}
+ $('precision').onchange=e=>{precision=+e.target.value;show()}
+ $('sample1').oninput=$('sample2').oninput=show
+ show()
+}
+function buildDevice(log){
+ const d=device(),v=current(),a=activeRows(d),ok=validRows(d)
+ const choices=[[1,'白'],[0,'黒']]
+ const lines=d.rows.map(([x,y],i)=>'<article><div class="row"><h3>規則 '+(i+1)+'</h3><b>'+(v===null?'受信失敗':v===x?'真 · 一致':'偽 · 不一致')+'</b></div><div class="row">今 '+select('in'+i,choices,x,'条件'+(i+1))+' なら次 '+select('out'+i,[[-1,'未設定'],...choices],y,'予測'+(i+1))+'</div></article>').join('')
+ let tests=0,hits=0
+ for(let j=1;j<log.length;j++){
+  const p=log[j],q=log[j-1],guess=outputFor(d,q.v)
+  if(p.t!==q.t+1||p.v===null||guess==null)continue
+  tests++;if(p.v===guess)hits++
+ }
+ const next=outputFor(d,v)
+ const state=!a.length?'次の色を選ぶと規則が働きます。':!ok?'条件が重複しています。今の色を分けてください。':a.length===2?'条件の重複なし · 2規則を統合':'1規則のみ · 条件外は見送り'
+ panel.innerHTML+='<div class=row>現在 '+(colors[v]??'受信失敗')+'　→　T'+(s.t+1)+' <b>'+(colors[next]??'見送り')+'</b></div>'+lines+'<article><div class="'+(a.length&&!ok?'warn':'')+'">'+state+'</div><p>過去の連続した受信記録で試算</p><b>'+hits+' / '+tests+' 的中</b>　燃料 '+(hits*6-tests*3>=0?'＋':'')+(hits*6-tests*3)+'<div class=bar><div style="width:'+(tests?hits/tests*100:0)+'%"></div></div>選択中の星で拍を進めるたびに予測。<br>予測 −3　的中 ＋6　受信失敗は返還。<button class=primary id=toggleAuto '+(!ok?'disabled':'')+'>'+(d.auto?'自動予測を停止':'自動予測を開始')+'</button></article>'
+ const last=s.lastPrediction
+ if(last)panel.innerHTML+='<p id=lastReport></p>'
+ if(last)$('lastReport').textContent='前回 · 星'+names[last.star]+'　T'+(last.made??last.t-1)+' → T'+last.t+'　予測 '+colors[last.color]+' ／ 実測 '+(colors[last.actual]??'なし')+'　受取 '+last.payout
+ for(let i=0;i<2;i++)for(const [k,key] of ['in','out'].entries()){
+  $(key+i).onchange=e=>{d.rows[i][k]=+e.target.value;d.auto=false;save();instruments();forecast();drawLab()}
+ }
+ $('toggleAuto').onclick=()=>{if(!ok)return;d.auto=!d.auto;save();render();lab.close()}
+}
+
 onresize=resize;resize();render();requestAnimationFrame(frame)
 </script></html>
