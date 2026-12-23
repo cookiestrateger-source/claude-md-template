@@ -273,8 +273,11 @@ function hold(){follow=false;$('back').hidden=false}
 // Learning-v3 01-001.02 — one prepaid prediction per observation interval.
 function predict(color){
  if(s.sel<0||menu.open)return
- if(s.order||device().auto)return
- {
+ if(s.order){
+  if(s.order.star!==s.sel||s.order.color===color)return
+  s.order.color=color
+ }else if(device().auto)return
+ else{
   if(s.fuel<3)return
   s.fuel-=3
   s.order={made:s.t,star:s.sel,t:s.t+1,color,history:s.logs[s.sel].slice(-3).map(({t,v})=>({t,v}))}
@@ -306,9 +309,9 @@ function forecast(){
  $('fuel').textContent=s.fuel
  $('forecast').hidden=s.sel<0
  $('cost').textContent=o?'予測済 −3':s.fuel<3?'補給まで '+(5-s.supply)+'拍':'予測 −3　的中 ＋6'
- $('receipt').textContent=o?(other?'未観測なら返還':'確定済み'):s.receipt
+ $('receipt').textContent=o?(other?'未観測なら返還':'変更可'):s.receipt
  for(const [v,id] of ['black','white'].entries()){
-  $(id).disabled=!!o||s.fuel<3||(s.sel>=0&&device().auto)
+  $(id).disabled=o?other:s.fuel<3||(s.sel>=0&&device().auto)
   $(id).setAttribute('aria-pressed',String(!!o&&!other&&o.color===v))
  }
  $('future').classList.toggle('pending',!!o&&!other)
@@ -594,7 +597,7 @@ function outputFor(d,v){return validRows(d)?activeRows(d).find(r=>r[0]===v)?.[1]
 function current(){return s.logs[s.sel].at(-1)?.v}
 function preview(){
  const d=device(),v=outputFor(d,current())
- if(s.order)return 'T'+(s.order.made??s.order.t-1)+' → T'+s.order.t+'　星'+names[s.order.star]+' '+colors[s.order.color]+' 固定'
+ if(s.order)return 'T'+(s.order.made??s.order.t-1)+' → T'+s.order.t+'　星'+names[s.order.star]+' '+colors[s.order.color]+(s.order.star===s.sel?' 変更可':' 予測中')
  if(!d.auto)return ''
  return '自動　'+(v==null?'入力待ち':s.fuel<3?'燃料待ち':'T'+s.t+' → T'+(s.t+1)+' '+colors[v]+' 予定')
 }
@@ -603,8 +606,8 @@ function instruments(){
  $('plan').hidden=true
  if(s.sel<0)return
  const d=device()
- $('white').hidden=$('black').hidden=d.auto
- $('stopAuto').hidden=$('autoResult').hidden=!d.auto
+ $('white').hidden=$('black').hidden=d.auto&&s.order?.star!==s.sel
+ $('stopAuto').hidden=$('autoResult').hidden=!d.auto||s.order?.star===s.sel
  const last=s.lastPrediction
  $('autoResult').textContent=last?.star===s.sel&&last.t===s.t&&last.auto?(last.actual==null?'返還 3':last.payout?'的中 ＋6':'外れ ＋0'):''
  $('machine').classList.toggle('on',d.auto)
