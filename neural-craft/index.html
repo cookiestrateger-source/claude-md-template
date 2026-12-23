@@ -110,6 +110,9 @@ header,footer{height:36px;font-size:11px}header button,#sound,#back{padding:2px 
 .star[data-total]:after{border-left-color:#71ffda70}
 .star[data-total] strong:after{content:attr(data-total);display:block;color:#91dcca;font-size:11px;letter-spacing:0;margin-top:3px}
 @media(max-width:600px){section .line{flex-wrap:wrap;gap:5px}#count{display:none}}
+.lost{color:#ffc586;font: bold 16px monospace}
+.star .orb.lost{background:none;border:2px dashed #ffc586;box-shadow:none;display:grid;place-items:center}
+#track .lost{font:11px system-ui;border:1px dashed #ffc586;border-radius:6px;padding:4px 3px;margin-bottom:8px}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#71ffda" stroke-width="2"><path d="M3 31 18 4l6 11M10 32l9-16 9 16H16M24 19l8 13h5L26 12"/></svg><b>NEURAL <em>CRAFT</em></b><span class=space></span><span>⛽︎ 燃料 <b id=fuel>20</b></span><button id=sound title="観測音" aria-label="観測音を切り替える"></button><button id=manage>セーブ</button></header>
 <main><canvas id=sky></canvas><canvas id=link></canvas><div id=sector><small>SECTOR　01</small><br>近傍宙域</div>
@@ -131,7 +134,7 @@ const storageKey='neuralcraft.saves', menu=$('saves')
 function fresh(){return {t:1,sel:-1,logs:[[],[],[],[]],seen:[],marked:[],sound:true,fuel:20,order:null,receipt:"",supply:0}}
 function migrate(data){
  if(!data||!Number.isSafeInteger(data.t)||data.t<1||!Number.isInteger(data.sel)||data.sel< -1||data.sel>3||
- !Array.isArray(data.logs)||data.logs.length!==4||!data.logs.every(l=>Array.isArray(l)&&l.every(p=>Number.isInteger(p.t)&&p.t<=data.t&&[0,1].includes(p.v)))||
+ !Array.isArray(data.logs)||data.logs.length!==4||!data.logs.every(l=>Array.isArray(l)&&l.every(p=>Number.isInteger(p.t)&&p.t<=data.t&&[0,1,null].includes(p.v)))||
  ![data.seen,data.marked??[]].every(a=>Array.isArray(a)&&a.every(i=>[0,1,2,3].includes(i))))throw Error('データ形式を確認してください')
  if(data.patterns!=null&&(!Array.isArray(data.patterns)||data.patterns.length!==4||!data.patterns.every(p=>p===null||Array.isArray(p)&&p.length>=2&&p.length<=8&&p.every(v=>v===0||v===1))))throw Error()
  if(data.fuel!==undefined&&(!Number.isSafeInteger(data.fuel)||data.fuel<0))throw Error()
@@ -220,7 +223,7 @@ $('import').onchange=async e=>{
 }
 addEventListener('storage',e=>{if((!e.key||e.key===storageKey)&&e.newValue!==raw){blocked=true;saved=false;warn('別タブに変更があります。再読み込みしてください。');$('status').textContent='別タブで更新・保存停止'}})
 function random(n){let a=Math.sin(n*137.15+1)*45329;return a-Math.floor(a)}
-function val(i,t){return [t%2,t%3!==0,random(t)>.5,Math.floor(t/5)%2][i]?1:0}
+function val(i,t){if(i===s.failedStar&&t===s.t)return null;return [t%2,t%3!==0,random(t)>.5,Math.floor(t/5)%2][i]?1:0}
 
 let selectionError="",gapView=null,pulse=0,picked=null,ctx,follow=true
 function audio(){try{ctx??=new AudioContext();ctx.resume()}catch{}}
@@ -229,9 +232,9 @@ function icon(){$('sound').innerHTML='<svg width="19" height="19" viewBox="0 0 2
 icon();$('sound').onclick=()=>{audio();s.sound=!s.sound;icon();tone(660);save()}
 let buttons=pos.map(([x,y],i)=>{let b=document.createElement('button');b.className='star';b.style.left=x*100+'%';b.style.top=y*100+'%';b.innerHTML='<i></i><strong></strong>';b.onclick=()=>choose(i);$('sky').parentNode.append(b);return b})
 function choose(i){audio();if(s.sel===i)return;s.sel=i;selectionError="";gapView=null;picked=null;follow=true;record();render()}
-function record(){let i=s.sel;if(i<0){save();return}let l=s.logs[i];if(l.at(-1)?.t!==s.t){let v=val(i,s.t);const p={t:s.t,v};if(s.lastPrediction?.t===s.t&&s.lastPrediction.star===i&&s.lastPrediction.actual!==null)p.pred=s.lastPrediction.color;l.push(p);tone(v?660:330);if(l.length>4096)l.shift()}save()}
-function orb(v){return '<i class="orb '+(v?'lit':'')+'"></i>'}
-function run(l){let n=0;for(let j=l.length-1;j>=0&&n<6;j--){if(n&&l[j].t!==l[j+1].t-1)break;n++}return n}
+function record(){let i=s.sel;if(i<0){save();return}let l=s.logs[i];if(l.at(-1)?.t!==s.t){let v=val(i,s.t);const p={t:s.t,v};if(s.lastPrediction?.t===s.t&&s.lastPrediction.star===i&&s.lastPrediction.actual!==null)p.pred=s.lastPrediction.color;l.push(p);tone(v===null?155:v?660:330);if(l.length>4096)l.shift()}save()}
+function orb(v){if(v===null)return '<i class="lost">—</i>';return '<i class="orb '+(v?'lit':'')+'"></i>'}
+function run(l){let n=0;for(let j=l.length-1;j>=0&&n<6;j--){if(l[j].v===null||n&&l[j].t!==l[j+1].t-1)break;n++}return n}
 const track=$('track'),nodes=new WeakMap()
 let touching=false,drag=null,blockClick=false,wasAtEnd=false
 function hold(){follow=false;$('back').hidden=false}
@@ -254,12 +257,12 @@ $('black').onclick=()=>predict(0)
 function settle(){
  const o=s.order
  if(o&&o.t===s.t){
-  const observed=s.sel===o.star
+  const observed=s.sel===o.star&&s.failedStar!==o.star
   const actual=observed?val(o.star,s.t):null
   const hit=actual===o.color
   const payout=!observed?3:hit?6:0
   s.fuel+=payout
-  s.receipt='星'+names[o.star]+' '+(observed?(hit?'的中 ＋6':'外れ ＋0'):'未観測 返還3')
+  s.receipt='星'+names[o.star]+' '+(observed?(hit?'的中 ＋6':'外れ ＋0'):s.sel===o.star?'受信失敗 返還3':'未観測 返還3')
   s.lastPrediction={...o,actual,payout}
   s.order=null
   if(hit)tone(990,.45)
@@ -288,9 +291,10 @@ function showBranches(log,pattern){
  if(!log||log.length<4)return
  if(!pattern&&log.at(-1).t!==log.at(-2).t+1)return
  const seq=pattern||log.slice(-2).map(p=>p.v),n=seq.length
+ if(seq.includes(null))return
  const pair=[]
  for(let j=log.length-1;j>=n;j--){
-  if(log[j].t-log[j-n].t!==n||!seq.every((v,k)=>log[j-n+k].v===v))continue
+  if(log[j].v===null||log[j].t-log[j-n].t!==n||!seq.every((v,k)=>log[j-n+k].v===v))continue
   pair[log[j].v]??=j
   if(pair[0]!=null&&pair[1]!=null)break
  }
@@ -324,11 +328,11 @@ function render(){
  showBranches(s.logs[s.sel],s.patterns?.[s.sel])
  forecast()
  let i=s.sel,l=s.logs[i],tr=$('track')
- buttons.forEach((b,j)=>{let v=val(j,s.t);b.classList.toggle('active',i===j);b.firstChild.className='orb '+(v?'lit':'');b.lastChild.textContent='星 '+names[j]+(s.seen.includes(j)?' ✓':'');b.setAttribute('aria-label','星'+names[j]+(v?' 白':' 黒'));b.setAttribute('aria-pressed',i===j)})
+ buttons.forEach((b,j)=>{let v=val(j,s.t);b.classList.toggle('active',i===j);b.firstChild.className='orb '+(v===null?'lost':v?'lit':'');b.firstChild.textContent=v===null?'—':'';b.lastChild.textContent='星 '+names[j]+(s.seen.includes(j)?' ✓':'');b.setAttribute('aria-label','星'+names[j]+(v===null?' 受信失敗':v?' 白':' 黒'));b.setAttribute('aria-pressed',i===j)})
  buttons.forEach((button,j)=>{
   const r=s.whiteRules[j]
   button.dataset.total=''
-  button.lastChild.dataset.total='白 '+r.white+' / '+r.total+'拍'
+  button.lastChild.dataset.total=r.white+' / '+r.total
   button.setAttribute('aria-label',button.getAttribute('aria-label')+' '+button.lastChild.dataset.total)
  })
  $('clock').textContent='T + '+String(s.t).padStart(4,'0')
@@ -349,7 +353,7 @@ function render(){
    total++
    for(let k=j;k<end;k++)hits.add(k)
    if(end===l.length)live=true
-   else if(l[end].t===l[end-1].t+1){if(l[end].v)w++;else b++}
+   else if(l[end].v!==null&&l[end].t===l[end-1].t+1){if(l[end].v)w++;else b++}
   }
   $('seq').innerHTML=pattern.map(orb).join('')
   $('result').innerHTML='一致 '+total+'回　直後 <em>白 '+w+'</em>・黒 '+b
@@ -391,8 +395,8 @@ function render(){
     tr.append(gap)
    }
    el=document.createElement('button');el.innerHTML=orb(p.v)+'<small></small>'
-   el.firstChild.textContent=p.v
-   el.setAttribute('aria-label','時刻'+p.t+(p.v?' 白 1':' 黒 0'))
+   el.firstChild.textContent=p.v??"受信失敗"
+   el.setAttribute('aria-label','時刻'+p.t+(p.v===null?' 受信失敗':p.v?' 白 1':' 黒 0'))
    if(p.pred!==undefined){el.dataset.outcome=p.pred===p.v?'✓':'×';el.title='予測 '+(p.pred?'白':'黒')+' ／ 実測 '+(p.v?'白':'黒')}
    tr.append(el);nodes.set(p,el)
   }
@@ -411,11 +415,13 @@ $('track').onclick=e=>{
  selectionError='';follow=false;gapView=el.dataset.gap
  if(gapView){picked=null;render();return}
  const l=s.logs[s.sel],j=Number(el.dataset.j),k=l.indexOf(picked)
+ if(l[j].v===null){picked=null;selectionError="T"+l[j].t+"　受信失敗のため集計対象外";render();return}
  if(run(l)>=6&&l[j].t<s.t&&!s.seen.includes(s.sel)){s.seen.push(s.sel);tone(990,.45);save()}
  if(k<0||k===j){picked=k===j?null:l[j];tone(l[j].v?660:330)}
  else{
   const start=Math.min(j,k),end=Math.max(j,k)
   if(l[end].t-l[start].t!==end-start)selectionError='未観測の区間をまたいでいます'
+  else if(l.slice(start,end+1).some(p=>p.v===null))selectionError='受信失敗の区間をまたいでいます'
   else if(end-start>=8)selectionError='始点から8拍以内の印を選んでください'
   else{
    s.patterns??=[null,null,null,null]
@@ -459,7 +465,8 @@ $('back').onclick=()=>{selectionError="";gapView=picked=null;follow=true;render(
 function stepOnce(){
  if(menu.open||s.sel<0)return
  audio();pulse=performance.now();s.t++
- s.whiteRules?.forEach((r,i)=>{if(r){r.total++;r.white+=val(i,s.t)}})
+ s.failedStar=s.t>=10?[0,1,2,3].find(j=>(s.t-10-4*j)%19===0)??-1:-1
+ s.whiteRules?.forEach((r,i)=>{if(r&&i!==s.failedStar){r.total++;r.white+=val(i,s.t)}})
  settle();record();render()
 }
 const advanceButton=$('advance')
@@ -513,7 +520,7 @@ function frame(now){
  let angle=0,sy=H*(innerHeight<=550?.65:.7)
  pos.forEach(([u,v],i)=>{let x=W*u,y=H*v,dx=x-W*.5,dy=y-sy
  if(i===s.sel){angle=Math.atan2(dx,-dy);c.strokeStyle='#70ffdc70';c.setLineDash([3,5]);c.lineDashOffset=-phase*16;c.beginPath();c.moveTo(W*.5,sy);c.lineTo(x,y);c.stroke();c.fillStyle='#96ffe9';c.beginPath();c.arc(x-dx*phase,y-dy*phase,phase<1?2.5:0,0,7);c.fill()}
- s.logs[i].slice(-6).reverse().forEach((p,k)=>{let sign=u>.5?-1:1;c.beginPath();c.arc(x+sign*(43+9*k),y-6-k*3,2.3,0,7);c.fillStyle='#bfffee';c.strokeStyle='#79caba';c.setLineDash([]);p.v?c.fill():c.stroke()})
+ s.logs[i].slice(-6).reverse().forEach((p,k)=>{if(p.v===null)return;let sign=u>.5?-1:1;c.beginPath();c.arc(x+sign*(43+9*k),y-6-k*3,2.3,0,7);c.fillStyle='#bfffee';c.strokeStyle='#79caba';c.setLineDash([]);p.v?c.fill():c.stroke()})
  })
  $('ship').style.transform='translate(-50%,-50%) rotate('+angle+'rad)'
  requestAnimationFrame(frame)
